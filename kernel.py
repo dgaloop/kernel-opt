@@ -11,21 +11,9 @@ or reference.py.
 
 KERNEL_TYPE = "flash_attention"
 
-import math
-
 import torch
-import triton
-import triton.language as tl
+import torch.nn.functional as F
 
 
 def kernel_fn(Q: torch.Tensor, K: torch.Tensor, V: torch.Tensor) -> torch.Tensor:
-    sm_scale = Q.shape[-1] ** -0.5
-    attn = torch.matmul(Q, K.transpose(-2, -1)) * sm_scale
-    seq_q, seq_k = Q.shape[-2], K.shape[-2]
-    mask = torch.triu(
-        torch.ones(seq_q, seq_k, device=Q.device, dtype=torch.bool),
-        diagonal=1,
-    )
-    attn = attn.masked_fill(mask, float("-inf"))
-    attn = torch.softmax(attn, dim=-1)
-    return torch.matmul(attn, V)
+    return F.scaled_dot_product_attention(Q, K, V, is_causal=True)
