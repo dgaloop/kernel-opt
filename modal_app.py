@@ -114,6 +114,14 @@ def bench(args: str = ""):
         raise SystemExit(f"bench.py failed with exit code {result.returncode}")
 
 
+@app.function(image=image, gpu=GPU, volumes=VOLUME_MOUNTS, timeout=600)
+def probe():
+    """Probe what's available."""
+    import subprocess
+    import sys
+    subprocess.run([sys.executable, "probe.py"], cwd="/root/autokernel-mini")
+
+
 @app.function(image=image, volumes=VOLUME_MOUNTS, timeout=60)
 def status():
     """Quick check of what's cached."""
